@@ -1,102 +1,409 @@
 <!doctype html>
-<html class="no-js" lang="">
+<html lang="en">
 
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark">
-  <title>NIRL</title>
-  <link
-    rel="stylesheet"
-    href="https://cdn.jsdelivr.net/npm/@picocss/pico@2.1.1/css/pico.min.css"
-  >
-  <meta name="description" content="">
+  <meta name="color-scheme" content="light dark">
+  <title>Adam L. Parker · NIRL</title>
+  <meta name="description" content="Adam L. Parker: reinforcement learning researcher working on exploration, sample efficiency and robot learning. Publications, software and the NIRL publication catalog.">
 
-  <meta property="og:title" content="">
-  <meta property="og:type" content="">
-  <meta property="og:url" content="">
-  <meta property="og:image" content="">
-  <meta property="og:image:alt" content="">
+  <meta property="og:title" content="Adam L. Parker · NIRL">
+  <meta property="og:description" content="Reinforcement learning researcher working on exploration, sample efficiency and robot learning.">
+  <meta property="og:type" content="profile">
+  <meta property="og:url" content="https://nirl.org/">
+  <meta property="og:image" content="https://nirl.org/img/headshot.jpg">
+  <meta property="og:image:alt" content="Portrait of Adam L. Parker">
 
   <link rel="icon" href="favicon.ico" sizes="any">
 
-  <link rel="manifest" href="site.webmanifest">
-  <meta name="theme-color" content="#fafafa">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet">
+
+  <script>
+    // Apply the saved theme before first paint to avoid a flash.
+    try {
+      const t = localStorage.getItem("nirl-theme");
+      if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  </script>
+
+  <style>
+    :root {
+      --bg: #fbfbf9;
+      --surface: #ffffff;
+      --text: #1b2430;
+      --muted: #5a6573;
+      --line: #e3e6ea;
+      --accent: #1d4f7a;
+      --accent-2: #2f8f83;
+      --accent-3: #7bbf3f;
+      --chip: #eef3f7;
+      --shadow: 0 1px 2px rgba(20, 30, 45, .06), 0 6px 24px rgba(20, 30, 45, .06);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0f1418;
+        --surface: #161d23;
+        --text: #e6eaee;
+        --muted: #9aa6b2;
+        --line: #26313a;
+        --accent: #7fb6e6;
+        --accent-2: #5cc4b4;
+        --accent-3: #9bd66a;
+        --chip: #1c2730;
+        --shadow: none;
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #0f1418;
+      --surface: #161d23;
+      --text: #e6eaee;
+      --muted: #9aa6b2;
+      --line: #26313a;
+      --accent: #7fb6e6;
+      --accent-2: #5cc4b4;
+      --accent-3: #9bd66a;
+      --chip: #1c2730;
+      --shadow: none;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 16px/1.65 "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    a:hover { color: var(--accent-2); }
+
+    .wrap { max-width: 880px; margin: 0 auto; padding: 0 20px; }
+
+    /* Header */
+    .site-header {
+      position: sticky; top: 0; z-index: 10;
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line);
+    }
+    .site-header .wrap {
+      display: flex; align-items: center; gap: 16px;
+      height: 60px;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 10px;
+      color: var(--text); text-decoration: none;
+      font-weight: 600; letter-spacing: .08em;
+    }
+    .brand img {
+      width: 32px; height: 32px; border-radius: 8px;
+      background: #fff;
+    }
+    .nav { display: flex; gap: 18px; margin-left: auto; align-items: center; }
+    .nav a { color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 500; }
+    .nav a:hover { color: var(--text); }
+    .theme-btn {
+      border: 1px solid var(--line); background: var(--surface); color: var(--muted);
+      width: 34px; height: 34px; border-radius: 8px; cursor: pointer;
+      display: grid; place-items: center; padding: 0;
+    }
+    .theme-btn:hover { color: var(--text); }
+    .theme-btn svg { width: 16px; height: 16px; }
+
+    @media (max-width: 640px) {
+      .nav a:not(.keep) { display: none; }
+    }
+
+    /* Hero */
+    .hero {
+      display: grid; grid-template-columns: 200px 1fr; gap: 40px;
+      align-items: center; padding: 64px 0 48px;
+    }
+    .hero img {
+      width: 200px; height: 200px; border-radius: 50%; object-fit: cover;
+      box-shadow: 0 0 0 4px var(--bg), 0 0 0 6px var(--accent-2);
+    }
+    h1, h2, h3 { font-family: "Source Serif 4", Georgia, serif; font-weight: 600; line-height: 1.2; }
+    h1 { font-size: clamp(2rem, 5vw, 2.75rem); margin: 0 0 6px; }
+    .tagline { font-size: 1.15rem; color: var(--muted); margin: 0 0 18px; }
+    .hero p { margin: 0 0 14px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 9px 16px; border-radius: 8px; font-size: 14px; font-weight: 500;
+      text-decoration: none; border: 1px solid var(--line);
+      background: var(--surface); color: var(--text);
+    }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+    .btn:hover { border-color: var(--accent-2); color: var(--text); }
+    .btn.primary:hover { background: var(--accent-2); border-color: var(--accent-2); color: var(--bg); }
+
+    @media (max-width: 640px) {
+      .hero { grid-template-columns: 1fr; gap: 24px; padding-top: 40px; text-align: left; }
+      .hero img { width: 140px; height: 140px; }
+    }
+
+    /* Sections */
+    section { padding: 40px 0; border-top: 1px solid var(--line); scroll-margin-top: 60px; }
+    h2 { font-size: 1.6rem; margin: 0 0 20px; }
+    .eyebrow {
+      font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase;
+      color: var(--accent-2); margin: 0 0 6px;
+    }
+
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+    .cards.two { grid-template-columns: repeat(2, 1fr); }
+    @media (max-width: 560px) { .cards.two { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+      padding: 20px; box-shadow: var(--shadow);
+    }
+    .card h3 { font-family: "Inter", sans-serif; font-size: 1rem; margin: 0 0 6px; }
+    .card p { margin: 0; color: var(--muted); font-size: 15px; }
+
+    /* Publications */
+    .pubs { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+    .pub {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+      padding: 20px 22px; box-shadow: var(--shadow);
+    }
+    .pub h3 { font-size: 1.15rem; margin: 0 0 6px; }
+    .pub .meta { color: var(--muted); font-size: 14px; margin: 0 0 10px; }
+    .pub p { margin: 0 0 12px; font-size: 15px; }
+    .pub .links { display: flex; flex-wrap: wrap; gap: 14px; font-size: 14px; font-weight: 500; }
+    .venue {
+      display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 8px;
+      border-radius: 999px; background: var(--chip); color: var(--accent); margin-right: 6px;
+    }
+
+    /* Timeline */
+    .timeline { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+    .timeline li { display: grid; grid-template-columns: 110px 1fr; gap: 16px; }
+    .timeline .when { color: var(--muted); font-size: 14px; padding-top: 2px; }
+    .timeline strong { display: block; font-weight: 600; }
+    .timeline span { color: var(--muted); font-size: 15px; }
+    @media (max-width: 520px) {
+      .timeline li { grid-template-columns: 1fr; gap: 0; }
+    }
+
+    /* NIRL block */
+    .nirl {
+      display: grid; grid-template-columns: 96px 1fr; gap: 24px; align-items: start;
+      background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+      padding: 24px; box-shadow: var(--shadow);
+    }
+    .nirl img { width: 96px; height: 96px; border-radius: 16px; background: #fff; }
+    .nirl p { margin: 0 0 12px; }
+    .nirl .lead { font-weight: 600; }
+    @media (max-width: 520px) {
+      .nirl { grid-template-columns: 1fr; }
+      .nirl img { width: 72px; height: 72px; }
+    }
+
+    footer {
+      border-top: 1px solid var(--line); padding: 28px 0 40px; color: var(--muted); font-size: 14px;
+    }
+    footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between; }
+    footer a { color: var(--muted); }
+  </style>
 </head>
 
 <body>
 
-  <header class="container">
-    <div class="grid">
-      <div>
-        <hgroup>
-          <h1>NIRL</h1>
-          <p>Independent researchers. Shared progress.</p>
-        </hgroup>
-      </div>
-      <div></div>
-      <div>
-        <nav>
-          <ul>
-            <li>
-              <details class="dropdown">
-                <summary role="button" class="secondary">Theme</summary>
-                <ul>
-                  <li><a href="#" data-theme-switcher="auto">Auto</a></li>
-                  <li><a href="#" data-theme-switcher="light">Light</a></li>
-                  <li><a href="#" data-theme-switcher="dark">Dark</a></li>
-                </ul>
-              </details>
-            </li>
-          </ul>
-        </nav>
-      </div>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="#top">
+        <img src="img/logo-mark.png" alt="" width="32" height="32">
+        NIRL
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="#research">Research</a>
+        <a href="#publications">Publications</a>
+        <a href="#software">Software</a>
+        <a href="#nirl">About NIRL</a>
+        <a class="keep" href="https://catalog.nirl.org/">Catalog</a>
+        <button class="theme-btn" type="button" aria-label="Toggle color theme" title="Toggle color theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"></path>
+          </svg>
+        </button>
+      </nav>
     </div>
   </header>
 
-  <main class="container">
+  <main class="wrap" id="top">
 
-    <div class="grid">
-      <div></div>
+    <div class="hero">
+      <img src="img/headshot.jpg" alt="Portrait of Adam L. Parker" width="200" height="200">
       <div>
-        <img src="logo.png" alt="NIRL logo" class="container">
+        <h1>Adam L. Parker</h1>
+        <p class="tagline">Reinforcement learning researcher: exploration, sample efficiency and robot learning.</p>
+        <p>
+          I'm a graduate researcher in the
+          <a href="https://he.cs.ua.edu/">Autonomy Lab</a> at the University of Alabama,
+          working with Dr. Hongsheng He. My work asks how agents can learn more from less
+          experience: how they decide what to try next, and how to carry that into robots,
+          where every sample costs real time.
+        </p>
+        <p>
+          Alongside research, I'm a Principal Engineer at Toyota North America. I've spent over a
+          decade building embedded and real-time systems across industrial automation, oil and
+          gas, and automotive. Lately that includes reinforcement learning agents for automated
+          security research.
+        </p>
+        <div class="actions">
+          <a class="btn primary" href="mailto:adam@nirl.org">adam@nirl.org</a>
+          <a class="btn" href="#publications">Publications</a>
+          <a class="btn" href="https://catalog.nirl.org/">NIRL Catalog ↗</a>
+        </div>
       </div>
-      <div></div>
     </div>
 
-    <h2>Our Mission</h2>
+    <section id="research">
+      <p class="eyebrow">Research</p>
+      <h2>What I work on</h2>
+      <div class="cards two">
+        <div class="card">
+          <h3>Exploration regimes</h3>
+          <p>Steering exploration with the agent's own learning signal, such as biasing toward actions with positive temporal-difference error.</p>
+        </div>
+        <div class="card">
+          <h3>Learning efficiency</h3>
+          <p>Getting to a good policy in fewer samples, so hard problems are within reach of modest compute.</p>
+        </div>
+        <div class="card">
+          <h3>Robot learning</h3>
+          <p>Bringing sample-efficient RL to physical systems, where interaction is slow, costly and noisy.</p>
+        </div>
+        <div class="card">
+          <h3>Open benchmarks</h3>
+          <p>Fast, configurable environments that make hard-exploration research possible without a cluster.</p>
+        </div>
+      </div>
+    </section>
 
-    <b>Machine learning should belong to everyone.</b>
-    <p>
-      Great ideas are not confined to
-      universities or corporations.  Great ideas emerge from
-      curiosity, persistence, and community. NIRL exists to
-      give independent researchers a home, a name, and a network.
-    </p>
+    <section id="publications">
+      <p class="eyebrow">Publications</p>
+      <h2>Papers</h2>
+      <ul class="pubs">
+        <li class="pub">
+          <h3>BoltCrypt: Fast Procedural-Generation Dungeon Crawling Environment With Configurable Reward Horizon</h3>
+          <p class="meta"><span class="venue">NIRL Catalog</span> Adam L. Parker · 2026</p>
+          <p>
+            A Gymnasium-compatible dungeon-crawl benchmark for hard exploration that runs 10–50× more
+            samples per second than MiniGrid and the Arcade Learning Environment, with configurable
+            horizons and a natural-language wrapper for evaluating language models on the same tasks.
+          </p>
+          <div class="links">
+            <a href="https://catalog.nirl.org/paper/9108e492-f907-49cc-a7e9-9bc2bd87c4cf">Paper</a>
+            <a href="https://github.com/foreverska/BoltCrypt">Code</a>
+          </div>
+        </li>
+        <li class="pub">
+          <h3>Biasing Exploration towards Positive Error for Efficient Reinforcement Learning</h3>
+          <p class="meta"><span class="venue">FLAIRS-38</span> Adam Parker, John W. Sheppard · 2025</p>
+          <p>
+            Positive Error Bias (PEB) favors state-action pairs whose recent temporal-difference error
+            was positive, speeding convergence and, in some hard environments, finding better policies.
+          </p>
+          <div class="links">
+            <a href="https://doi.org/10.32473/flairs.38.1.138835">Paper (DOI)</a>
+          </div>
+        </li>
+      </ul>
+    </section>
 
-    <p>
-      We believe in open science, shared progress, and the collective
-      pursuit of understanding. Too much knowledge is locked away in
-      silos, never shared, never challenged. We aim to change that by
-      connecting citizen scientists, engineers, and dreamers working on
-      the frontiers of machine learning.
-    </p>
+    <section id="software">
+      <p class="eyebrow">Software</p>
+      <h2>Open source</h2>
+      <div class="cards">
+        <div class="card">
+          <h3><a href="https://github.com/foreverska/BoltCrypt">BoltCrypt</a></h3>
+          <p>Procedurally generated, long-horizon dungeon environments for exploration research. Gymnasium-compatible.</p>
+        </div>
+        <div class="card">
+          <h3><a href="https://github.com/foreverska/buffalo-gym">Buffalo Gym</a></h3>
+          <p>Multi-armed bandit environments for Gymnasium.</p>
+        </div>
+        <div class="card">
+          <h3>Wireshark</h3>
+          <p>Contributions to CAN and ISO-TP packet handling.</p>
+        </div>
+      </div>
+    </section>
 
-    <h2>Join Us</h2>
-    <p>
-      Affiliation is open to those whose work speaks for itself. To apply,
-      contact an existing member to sponsor your membership.
-    </p>
+    <section id="background">
+      <p class="eyebrow">Background</p>
+      <h2>Education</h2>
+      <ul class="timeline">
+        <li>
+          <div class="when">Current</div>
+          <div><strong>Graduate research, Computer Science</strong><span>University of Alabama · Autonomy Lab</span></div>
+        </li>
+        <li>
+          <div class="when">2021–2024</div>
+          <div><strong>MS, Artificial Intelligence</strong><span>Johns Hopkins University · focus in reinforcement learning</span></div>
+        </li>
+        <li>
+          <div class="when">2018–2021</div>
+          <div><strong>BS, Computer Science</strong><span>Western Governors University</span></div>
+        </li>
+        <li>
+          <div class="when">2010–2012</div>
+          <div><strong>AAS, Avionic Systems Technology</strong><span>Community College of the Air Force</span></div>
+        </li>
+      </ul>
+      <p style="color: var(--muted); margin-top: 24px;">
+        In industry I work across industrial automation, oil and gas, and automotive: fieldbus
+        and vehicle-network protocols (CAN, J1939), embedded vision and control, embedded product
+        security, and RL-driven security tooling, mostly in C++ on embedded Linux.
+      </p>
+    </section>
 
-    <script src="js/app.js"></script>
+    <section id="nirl">
+      <p class="eyebrow">About NIRL</p>
+      <h2>Independent research, openly shared</h2>
+      <div class="nirl">
+        <img src="img/logo-mark.png" alt="NIRL logo" width="96" height="96">
+        <div>
+          <p class="lead">Machine learning should belong to everyone.</p>
+          <p>
+            Good ideas aren't confined to universities or corporations. NIRL is a home for
+            independent research in machine learning: a name to publish under and a place
+            to share work openly.
+          </p>
+          <p>
+            The <a href="https://catalog.nirl.org/">NIRL Publication Catalog</a> hosts papers
+            from NIRL researchers, browsable by topic.
+          </p>
+        </div>
+      </div>
+    </section>
+
   </main>
 
-  <script src="js/minimal-theme-switcher.js"></script>
+  <footer>
+    <div class="wrap">
+      <span>&copy; NIRL</span>
+      <span>
+        <a href="mailto:adam@nirl.org">adam@nirl.org</a>
+        &nbsp;·&nbsp;
+        <a href="https://catalog.nirl.org/">Catalog</a>
+      </span>
+    </div>
+  </footer>
 
+  <script src="js/theme.js"></script>
 </body>
-
-<footer class="container">
-  <p1>Copyright &copy; 2025 NIRL</p1>
-</footer>
 
 </html>
